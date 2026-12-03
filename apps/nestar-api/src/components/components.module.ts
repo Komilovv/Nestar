@@ -3,6 +3,9 @@ import { MemberModule } from './member/member.module';
 import { PropertyModule } from './property/property.module';
 
 @Module({
-  imports: [MemberModule, PropertyModule]
+  imports: [
+    MemberModule, // Member MVC
+    PropertyModule, // Property MVC
+  ]
 })
 export class ComponentsModule {}

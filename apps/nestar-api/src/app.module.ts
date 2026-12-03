@@ -8,12 +8,14 @@ import { AppResolver } from './app.resolver';
 import { ComponentsModule } from './components/components.module';
 import { DatabaseModule } from './database/database.module';
 @Module({
-  imports: [ConfigModule.forRoot(), GraphQLModule.forRoot({
+  imports: [ConfigModule.forRoot(), // EXTERNAL
+    GraphQLModule.forRoot({
     driver: ApolloDriver,
     playground: true,
     uploads: false,
     autoSchemaFile: true,
-  }), ComponentsModule, DatabaseModule,
+  }), ComponentsModule, // HTTP CONNECTION
+      DatabaseModule, // TCP CONNECTION
 ],
   controllers: [AppController],
   providers: [AppService, AppResolver],
