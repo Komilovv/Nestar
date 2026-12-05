@@ -10,7 +10,7 @@ const MemberSchema = new Schema({
 
   memberStatus: {
     type: String,
-    enum: MemberStatus,
+    enum: MemberStatus, 
     default: MemberStatus.ACTIVE,
   },
 

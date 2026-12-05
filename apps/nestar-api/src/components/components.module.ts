@@ -11,7 +11,13 @@ import { FollowModule } from './follow/follow.module';
 @Module({
   imports: [
     MemberModule, // Member MVC
-    PropertyModule, AuthModule, BoardArticleModule, LikeModule, ViewModule, CommentModule, FollowModule, // Property MVC
+    PropertyModule, // Property MVC
+    AuthModule, 
+    BoardArticleModule, 
+    LikeModule, 
+    ViewModule, 
+    CommentModule, 
+    FollowModule, 
   ]
 })
 export class ComponentsModule {}
