@@ -8,7 +8,7 @@ import { Message } from '../../libs/enums/common.enum';
 
 @Injectable()
 export class MemberService {
-constructor(@InjectModel("Member") private readonly memberModel: Model<Member>) {}
+    constructor(@InjectModel("Member") private readonly memberModel: Model<Member>) {}
 
     public async signup(input: MemberInput): Promise<Member> {
         // TODO: Hash password
@@ -18,7 +18,7 @@ constructor(@InjectModel("Member") private readonly memberModel: Model<Member>) 
             return result;
         } catch(err) {
             console.log("Error, Service.model:", err);
-            throw new BadRequestException(err);
+            throw new BadRequestException(Message.USED_MEMBER_NICK_OR_PHONE);
         }
     }
 
