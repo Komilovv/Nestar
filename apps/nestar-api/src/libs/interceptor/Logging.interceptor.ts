@@ -13,7 +13,7 @@ export class LoggingInterceptor implements NestInterceptor {
 
         if (requestType === "http") {
             /* Develop when needed. */
-        } else if (requestType === "graphql") {
+        }   else if (requestType === "graphql") {
             /* 1 Print Request */
             const gqlContext = GqlExecutionContext.create(context);
             console.log("gqlContext =>", gqlContext.getContext().req.body);
@@ -29,6 +29,8 @@ export class LoggingInterceptor implements NestInterceptor {
                 }),
             );
         }
+
+        return next.handle();
     }
 
     private stringify(context: ExecutionContext): string {
