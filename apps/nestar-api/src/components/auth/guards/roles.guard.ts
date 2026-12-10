@@ -1,9 +1,9 @@
-import { BadRequestException, CanActivate, ExecutionContext, Injectable, ForbiddenException } from '@nestjs/common';
+import { BadRequestException, CanActivate, ExecutionContext, Injectable, ForbiddenException, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { AuthService } from '../auth.service';
-import { Message } from 'apps/nestar-api/src/libs/enums/common.enum';
+import { Message } from '../../../libs/enums/common.enum';
 
-@Injectable()
+@Injectable() 
 export class RolesGuard implements CanActivate {
 	constructor(
 		private reflector: Reflector,
@@ -34,5 +34,6 @@ export class RolesGuard implements CanActivate {
 		}
 
 		// description => http, rpc, gprs and etc are ignored
+		throw new UnauthorizedException(Message.NOT_AUTHENTICATED);
 	}
 }
