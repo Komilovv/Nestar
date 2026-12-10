@@ -2,6 +2,12 @@ import { Mutation, Resolver, Query, Args } from '@nestjs/graphql';
 import { MemberService } from './member.service';
 import { LoginInput, MemberInput } from "../../libs/dto/member/member.input";
 import { Member } from '../../libs/dto/member/member';
+import { UseGuards } from '@nestjs/common';
+import { AuthGuard } from '../auth/guards/auth.guard';
+import { AuthMember } from '../auth/decorators/authMember.decorator';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { MemberType } from '../../libs/enums/member.enum';
+import { RolesGuard } from '../auth/guards/roles.guard';
 
 @Resolver()
 export class MemberResolver {
@@ -18,16 +24,49 @@ export class MemberResolver {
         console.log("Mutation: login");
         return this.memberService.login(input);
     }
+
+    @UseGuards(AuthGuard)
     @Mutation(() => Member)
-    public async updateMember(): Promise<string> {
+    public async updateMember(@AuthMember("_id") memberId: string): Promise<string> {
         console.log("Mutation: updateMember");
         return this.memberService.updateMember();
+    }
+
+    @UseGuards(AuthGuard)
+    @Query(() => String)
+    public async checkAuth(@AuthMember("memberNick") memberNick: string): Promise<string> {
+        console.log("Mutation: checkAuth");
+        return `Hi ${memberNick}`;
+    }
+
+    @Roles(MemberType.USER, MemberType.AGENT)
+    @UseGuards(RolesGuard)
+    @Query(() => String)
+    public async checkAuthRoles(@AuthMember() authMember: Member): Promise<string> {
+        console.log("Query: checkAuthRoles");
+        return `Hi ${authMember.memberNick}, you are ${authMember.memberType}`;
     }
 
     @Query(() => Member)
     public async getMember(): Promise<string> {
         console.log("Mutation: getMember");
         return this.memberService.getMember();
+    }
+
+    /** ADMIN **/
+
+    @Roles(MemberType.ADMIN)
+    @UseGuards(RolesGuard)
+    @Mutation(() => String)
+    public async getAllMembersByAdmin(@AuthMember() authMember: Member): Promise<string> {
+        console.log("authMember.memberType", authMember.memberType);
+        return this.memberService.getAllMembersByAdmin();
+    }
+
+    @Mutation(() => String)
+    public async updateMemberByAdmin(): Promise<string> {
+        console.log("Mutation: updateMemberByAdmin");
+        return this.memberService.updateMemberByAdmin();
     }
 }
  
