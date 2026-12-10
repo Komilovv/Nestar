@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
 
 @Injectable()
-export class LoggingInterceptor implements NestInterceptor {
+export class LoggingInterceptor implements NestInterceptor { // interface dan child yasaganda implement use.
     private readonly logger: Logger = new Logger();
 
     public intercept(context: ExecutionContext, next: CallHandler): Observable<any> {

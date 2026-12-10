@@ -1,4 +1,16 @@
 import { Module } from '@nestjs/common';
-
-@Module({})
+import { AuthService } from './auth.service';
+import { HttpModule } from "@nestjs/axios";
+import { JwtModule } from "@nestjs/jwt";
+@Module({
+  imports: [
+    HttpModule,
+    JwtModule.register({
+      secret: `${process.env.SECRE_TOKEN}`,
+      signOptions: { expiresIn: "3d"},
+    }),
+  ],
+  providers: [AuthService],
+  exports: [AuthService],
+})
 export class AuthModule {}
