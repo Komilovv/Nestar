@@ -9,13 +9,14 @@ import { ComponentsModule } from './components/components.module';
 import { DatabaseModule } from './database/database.module';
 import { T } from './libs/types/common';
 @Module({
-  imports: [ConfigModule.forRoot(), // EXTERNAL
+  imports: [
+    ConfigModule.forRoot(), // EXTERNAL
     GraphQLModule.forRoot({
     driver: ApolloDriver,
     playground: true,
     uploads: false,
     autoSchemaFile: true,
-    formatError: (error: T) => {
+    formatError: (error: T) => { 
       const graphQLFormattedError = {
         code: error?.extensions.code,
         message: 
