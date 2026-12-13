@@ -7,7 +7,7 @@ import { MemberAuthType, MemberStatus, MemberType } from "../../enums/member.enu
  @ObjectType()
 export class Member {
   @Field(() => String)
-  _id: ObjectId;
+  _id: ObjectId; 
 
   @Field(() => MemberType)
   memberType: MemberType;
@@ -82,4 +82,19 @@ export class Member {
 
   @Field(() => String, { nullable: true})
   accessToken?: string;
+}
+
+@ObjectType()
+export class TotalCounter {
+  @Field(() => Int, {nullable: true})
+  total: number;
+}
+
+@ObjectType()
+export class Members {
+  @Field(() => [Member])
+  list: Member[];
+
+  @Field(() => [TotalCounter] ,{nullable: true})
+  metaCounter: TotalCounter[];
 }
