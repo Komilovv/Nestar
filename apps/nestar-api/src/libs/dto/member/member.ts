@@ -34,7 +34,7 @@ export class Member {
 
   @Field(() => String, { nullable: true })
   memberAddress?: string;
-
+ 
   @Field(() => String, { nullable: true })
   memberDesc?: string;
 

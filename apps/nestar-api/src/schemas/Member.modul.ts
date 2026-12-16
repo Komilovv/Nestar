@@ -57,7 +57,7 @@ const MemberSchema = new Schema({
 
   memberProperties: {
     type: Number,
-    default: 0, 
+    default: 0,  
   },
 
   memberArticles: {
