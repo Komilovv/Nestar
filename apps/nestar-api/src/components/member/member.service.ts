@@ -81,7 +81,7 @@ export class MemberService {
         if(!targetMember) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
 
         if(memberId) {
-            // view part
+        
             const viewInput = {memberId: memberId, viewRefId: targetId, viewGroup: ViewGroup.MEMBER};
             const newView = await this.viewService.recordView(viewInput);
             if(newView) {
