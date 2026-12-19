@@ -115,7 +115,7 @@ export class MemberService {
             .exec();
             console.log('result:', result);
             if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
-        return result[0];
+        return result[0]; // [0] ???
     }
 
     public async getAllMembersByAdmin(input: MembersInquiry): Promise<Members> {
@@ -157,7 +157,7 @@ export class MemberService {
         const {_id, targetKey, modifier} = input;
         return await this.memberModel
             .findByIdAndUpdate(
-                { _id },
+                _id,
                 { $inc: { [targetKey]: modifier }
                 },
                 {new: true}

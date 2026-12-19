@@ -10,7 +10,7 @@ import { MemberType } from '../../libs/enums/member.enum';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { MemberUpdate } from '../../libs/dto/member/member.update';
 import type { ObjectId } from 'mongoose';
-import { getSerialForImage, shapeIntoMongoObectId, validMimeTypes } from '../../libs/config';
+import { getSerialForImage, shapeIntoMongoObjectId, validMimeTypes } from '../../libs/config';
 import { WithoutGuard } from '../auth/guards/without.guard';
 
 // @ts-ignore graphql-upload does not provide a TypeScript declaration file
@@ -61,15 +61,15 @@ export class MemberResolver {
         return await this.memberService.updateMember(memberId, input);
     }
 
-    @UseGuards(WithoutGuard)
+    @UseGuards(WithoutGuard) // Retriever
     @Query(() => Member)
     public async getMember(@Args("memberId") input: string, @AuthMember('_id') memberId: ObjectId): Promise<Member> {
         console.log("Query: getMember");
-        const targetId = shapeIntoMongoObectId(input);
+        const targetId = shapeIntoMongoObjectId(input);
         return await this.memberService.getMember(memberId, targetId);
     }
-
-    @UseGuards(WithoutGuard)
+ 
+    @UseGuards(WithoutGuard) // Retriever
     @Query(() => Members)
     public async getAgents(@Args("input") input: AgentsInquiry, @AuthMember('_id') memberId: ObjectId): Promise<Members> {
         console.log("Query: getAgents");
@@ -79,14 +79,14 @@ export class MemberResolver {
     /** ADMIN **/
 
     @Roles(MemberType.ADMIN)
-    @UseGuards(RolesGuard)
+    @UseGuards(RolesGuard) // Authorization
     @Query(() => Members)
     public async getAllMembersByAdmin(@Args('input') input: MembersInquiry): Promise<Members> {
         return await this.memberService.getAllMembersByAdmin(input);
     }
 
     @Roles(MemberType.ADMIN)
-    @UseGuards(RolesGuard)
+    @UseGuards(RolesGuard) // Authorization
     @Mutation(() => Member)
     public async updateMemberByAdmin(@Args('input') input: MemberUpdate): Promise<Member> {
         console.log("Mutation: updateMemberByAdmin");
@@ -94,7 +94,7 @@ export class MemberResolver {
     }
     /** Uplaoder **/
 
-    @UseGuards(AuthGuard)
+    @UseGuards(AuthGuard) // Authentication
     @Mutation((returns) => String)
     public async imageUploader(
         @Args({ name: 'file', type: () => GraphQLUpload })
@@ -122,7 +122,7 @@ export class MemberResolver {
         return url;
     }
 
-    @UseGuards(AuthGuard)
+    @UseGuards(AuthGuard) // Authentication
     @Mutation((returns) => [String])
     public async imagesUploader(
         @Args('files', { type: () => [GraphQLUpload] })
@@ -160,7 +160,6 @@ export class MemberResolver {
         await Promise.all(promisedList);
         return uploadedImages;
     }
-
 }
 
 

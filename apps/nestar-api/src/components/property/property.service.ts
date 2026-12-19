@@ -47,8 +47,9 @@ export class PropertyService {
 
     if (memberId) {
         const viewInput = { memberId: memberId, viewRefId: propertyId, viewGroup: ViewGroup.PROPERTY };
-        const newView = await this.viewService.recordView(viewInput);
+        const newView = await this.viewService.recordView(viewInput); // ko'rgan odamni ma'lumotini yozib qo'yadi
         if (newView) {
+        // DB dagi propertyViewga +1
         await this.propertyStatsEditor({ _id: propertyId, targetKey: 'propertyViews', modifier: 1 });
         targetProperty.propertyViews++;
         }
@@ -77,11 +78,11 @@ export class PropertyService {
     let { propertyStatus, soldAt, deletedAt } = input;
     const search: T = {
         _id: input._id,
-        memberId: memberId,
+        memberId: memberId, // shu nimaga kerak?
         propertyStatus: PropertyStatus.ACTIVE,
     };
 
-    if (propertyStatus === PropertyStatus.SOLD) soldAt = moment().toDate();
+    if (propertyStatus === PropertyStatus.SOLD) soldAt = moment().toDate(); 
     else if (propertyStatus === PropertyStatus.DELETE) deletedAt = moment().toDate();
 
     const result = await this.propertyModel
@@ -106,7 +107,7 @@ export class PropertyService {
     const match: T = { propertyStatus: PropertyStatus.ACTIVE };
     const sort: T = { [input?.sort ?? 'createdAt']: input?.direction ?? Direction.DESC };
 
-    this.shapeMatchQuery(match, input);
+    this.shapeMatchQuery(match, input); // Shu matchda OOP ni xususiyati bor. Qanday?
     console.log('match:', match);
 
     const result = await this.propertyModel
@@ -114,15 +115,15 @@ export class PropertyService {
         { $match: match },
         { $sort: sort },
         {
-            $facet: {
-            list: [
-                { $skip: (input.page - 1) * input.limit },
-                { $limit: input.limit },
-                // meLiked 
-                lookupMember,
-                { $unwind: '$memberData' },
-            ],
-            metaCounter: [{ $count: 'total' }],
+            $facet: { // Ikkinchi aggregate
+                list: [
+                    { $skip: (input.page - 1) * input.limit },
+                    { $limit: input.limit },
+                    // meLiked 
+                    lookupMember,
+                    { $unwind: '$memberData' },
+                ],
+                metaCounter: [{ $count: 'total' }],
             },
         },
         ])
@@ -130,8 +131,7 @@ export class PropertyService {
     
     if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
 
-    const result2 = result[0]
-    return result2;
+    return result[0]; // nega [0] ? 
     }
 
     private shapeMatchQuery(match: T, input: PropertiesInquiry): void {
@@ -171,7 +171,7 @@ export class PropertyService {
 
     const match: T = {
         memberId: memberId,
-        propertyStatus: propertyStatus ?? { $ne: PropertyStatus.DELETE },
+        propertyStatus: propertyStatus ?? { $ne: PropertyStatus.DELETE }, // $ne is MongoDB's "not equal" query operator
     };
     const sort: T = { [input?.sort ?? 'createdAt']: input?.direction ?? Direction.DESC };
 
@@ -192,6 +192,13 @@ export class PropertyService {
         },
         ])
         .exec();
+
+        // Example: after $lookup
+        // { propertyTitle: 'Villa', memberData: [ { memberNick: 'john' } ] }
+
+        // after { $unwind: '$memberData' }
+        // { propertyTitle: 'Villa', memberData: { memberNick: 'john' } }
+        
     if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
 
     return result[0];

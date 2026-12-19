@@ -15,9 +15,9 @@ import { PropertyUpdate } from '../../libs/dto/property/property.update';
 @Resolver()
 export class PropertyResolver {
     constructor(private readonly propertyService: PropertyService) {}
-
+    /** AGENT */
     @Roles(MemberType.AGENT)
-    @UseGuards(RolesGuard)
+    @UseGuards(RolesGuard) // Authorization
     @Mutation(() => Property)
     public async createProperty(
         @Args('input') input: PropertyInput,
@@ -28,8 +28,8 @@ export class PropertyResolver {
         return await this.propertyService.createProperty(input);
     }
 
-    @UseGuards(WithoutGuard)
-    @Query((returns) => Property)
+    @UseGuards(WithoutGuard) // Retriever
+    @Query(() => Property)
     public async getProperty(
     @Args('propertyId') input: string,
     @AuthMember('_id') memberId: ObjectId,
@@ -40,8 +40,8 @@ export class PropertyResolver {
     }
 
     @Roles(MemberType.AGENT)
-    @UseGuards(RolesGuard)
-    @Mutation((returns) => Property)
+    @UseGuards(RolesGuard) // Authorization
+    @Mutation(() => Property)
     public async updateProperty(
     @Args('input') input: PropertyUpdate,
     @AuthMember('_id') memberId: ObjectId,
@@ -51,8 +51,8 @@ export class PropertyResolver {
     return await this.propertyService.updateProperty(memberId, input);
     }
 
-    @UseGuards(WithoutGuard)
-    @Query((returns) => Properties)
+    @UseGuards(WithoutGuard) // Retriever
+    @Query(() => Properties)
     public async getProperties(
     @Args('input') input: PropertiesInquiry,
     @AuthMember('_id') memberId: ObjectId,
@@ -62,7 +62,7 @@ export class PropertyResolver {
     }
 
     @Roles(MemberType.AGENT)
-    @UseGuards(RolesGuard)
+    @UseGuards(RolesGuard) // Authorization
     @Query((returns) => Properties)
     public async getAgentProperties(
     @Args('input') input: AgentPropertiesInquiry,
@@ -74,7 +74,7 @@ export class PropertyResolver {
 
     /** ADMIN **/
     @Roles(MemberType.ADMIN)
-    @UseGuards(RolesGuard)
+    @UseGuards(RolesGuard) // Authorization
     @Query((returns) => Properties)
     public async getAllPropertiesByAdmin(
     @Args('input') input: AllPropertiesInquiry,
@@ -85,7 +85,7 @@ export class PropertyResolver {
     }
 
     @Roles(MemberType.ADMIN)
-    @UseGuards(RolesGuard)
+    @UseGuards(RolesGuard) // Authorization
     @Mutation((returns) => Property)
     public async updatePropertyByAdmin(@Args('input') input: PropertyUpdate): Promise<Property> {
     console.log('Mutation: updatePropertyByAdmin');
@@ -94,7 +94,7 @@ export class PropertyResolver {
     }
 
     @Roles(MemberType.ADMIN)
-    @UseGuards(RolesGuard)
+    @UseGuards(RolesGuard) // Authorization
     @Mutation((returns) => Property)
     public async removePropertyByAdmin(@Args('propertyId') input: string): Promise<Property> {
     console.log('Mutation: removePropertyByAdmin');
