@@ -61,16 +61,16 @@ export class CommentService {
     }
 
     public async updateComment(memberId: ObjectId, input: CommentUpdate): Promise<Comment> {
-        const { _id } = input;
+        const { _id } = input; // destraction
         const result = await this.commentModel.findOneAndUpdate(
             {
             _id: _id,
             memberId: memberId,
             commentStatus: CommentStatus.ACTIVE,
-            },
-            input,
+            }, // Filter
+            input, // Update
             {
-            new: true,
+            new: true, // New Value return
             },
         );
         if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);

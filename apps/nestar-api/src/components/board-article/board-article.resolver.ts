@@ -34,10 +34,10 @@ export class BoardArticleResolver {
     @UseGuards(WithoutGuard)
     @Query((returns) => BoardArticle)
     public async getBoardArticle(
-        @Args('articleId') input: string,
+        @Args('articleId') input: string, // user faqat article id ni send qiladimi yoki decoration faqat uni olib beradimi?
         @AuthMember('_id') memberId: ObjectId,
     ): Promise<BoardArticle> {
-        console.log('Query: getProperty');
+        console.log('Query: getBoardArticle');
         const articleId = shapeIntoMongoObjectId(input);
         return await this.boardArticleService.getBoardArticle(memberId, articleId);
     }

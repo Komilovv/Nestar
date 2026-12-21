@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
+import { BadRequestException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { BoardArticle, BoardArticles } from '../../libs/dto/board-article/board-article';
 import { Model, ObjectId } from 'mongoose';
@@ -39,22 +39,22 @@ export class BoardArticleService {
 
   public async getBoardArticle(memberId: ObjectId, articleId: ObjectId): Promise<BoardArticle> {
     const search: T = {
-        _id: articleId,
-        articleStatus: BoardArticleStatus.ACTIVE,
+      _id: articleId,
+      articleStatus: BoardArticleStatus.ACTIVE,
     };
 
     const targetBoardArticle: BoardArticle | null = await this.boardArticleModel.findOne(search).lean();
-    if (!targetBoardArticle) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
+    if (!targetBoardArticle) throw new NotFoundException(Message.NO_DATA_FOUND);
 
     if (memberId) {
-        const viewInput = { memberId: memberId, viewRefId: articleId, viewGroup: ViewGroup.ARTICLE };
-        const newView = await this.viewService.recordView(viewInput);
-        if (newView) {
+      const viewInput = { memberId: memberId, viewRefId: articleId, viewGroup: ViewGroup.ARTICLE };
+      const newView = await this.viewService.recordView(viewInput);
+      if (newView) {
         await this.boardArticleStatsEditor({ _id: articleId, targetKey: 'articleViews', modifier: 1 });
         targetBoardArticle.articleViews++;
-        }
+      }
 
-        // meLiked
+      // meLiked
     }
 
     targetBoardArticle.memberData = await this.memberService.getMember(null, targetBoardArticle.memberId);
@@ -65,19 +65,21 @@ export class BoardArticleService {
     const { _id, articleStatus } = input;
 
     const result = await this.boardArticleModel
-        .findOneAndUpdate({ _id: _id, memberId: memberId, articleStatus: BoardArticleStatus.ACTIVE }, input, {
-        new: true,
-        })
-        .exec();
+      .findOneAndUpdate(
+        { _id: _id, memberId: memberId, articleStatus: BoardArticleStatus.ACTIVE },
+        input, 
+        {new: true}
+      )
+      .exec();
 
     if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
 
     if (articleStatus === BoardArticleStatus.DELETE) {
-        await this.memberService.memberStatsEditor({
+      await this.memberService.memberStatsEditor({
         _id: memberId,
         targetKey: 'memberArticles',
         modifier: -1,
-        });
+      });
     }
 
     return result;
@@ -91,28 +93,27 @@ export class BoardArticleService {
     if (articleCategory) match.articleCategory = articleCategory;
     if (text) match.articleTitle = { $regex: new RegExp(text, 'i') };
     if (input.search?.memberId) {
-        match.memberId = shapeIntoMongoObjectId(input.search.memberId);
+      match.memberId = shapeIntoMongoObjectId(input.search.memberId);
     }
-    console.log('match:', match);
-
+ 
     const result = await this.boardArticleModel
-        .aggregate([
+      .aggregate([
         { $match: match },
         { $sort: sort },
         {
-            $facet: {
+          $facet: {
             list: [
-                { $skip: (input.page - 1) * input.limit },
-                { $limit: input.limit },
-                // meLiked
-                lookupMember,
-                { $unwind: '$memberData' },
+              { $skip: (input.page - 1) * input.limit },
+              { $limit: input.limit },
+              // meLiked
+              lookupMember,
+              { $unwind: '$memberData' },
             ],
             metaCounter: [{ $count: 'total' }],
-            },
+          },
         },
-        ])
-        .exec();
+      ])
+      .exec();
     if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
 
     return result[0];
@@ -127,48 +128,48 @@ export class BoardArticleService {
     if (articleCategory) match.articleCategory = articleCategory;
 
     const result = await this.boardArticleModel
-        .aggregate([
+      .aggregate([
         { $match: match },
         { $sort: sort },
         {
-            $facet: {
+          $facet: {
             list: [
-                { $skip: (input.page - 1) * input.limit },
-                { $limit: input.limit },
-                lookupMember,
-                { $unwind: '$memberData' },
+              { $skip: (input.page - 1) * input.limit },
+              { $limit: input.limit },
+              lookupMember,
+              { $unwind: '$memberData' },
             ],
             metaCounter: [{ $count: 'total' }],
-            },
+          },
         },
-        ])
-        .exec();
+      ])
+      .exec();
     if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
 
     return result[0];
-    }
+  }
 
   public async updateBoardArticleByAdmin(input: BoardArticleUpdate): Promise<BoardArticle> {
     const { _id, articleStatus } = input;
 
     const result = await this.boardArticleModel
-        .findOneAndUpdate({ _id: _id, articleStatus: BoardArticleStatus.ACTIVE }, input, {
+      .findOneAndUpdate({ _id: _id, articleStatus: BoardArticleStatus.ACTIVE }, input, {
         new: true,
-        })
-        .exec();
+      })
+      .exec();
 
     if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
 
     if (articleStatus === BoardArticleStatus.DELETE) {
-        await this.memberService.memberStatsEditor({
+      await this.memberService.memberStatsEditor({
         _id: result.memberId,
         targetKey: 'memberArticles',
         modifier: -1,
-        });
+      });
     }
 
     return result;
-    }  
+  }
 
   public async removeBoardArticleByAdmin(articleId: ObjectId): Promise<BoardArticle> {
     const search: T = { _id: articleId, articleStatus: BoardArticleStatus.DELETE };
@@ -176,19 +177,18 @@ export class BoardArticleService {
     if (!result) throw new InternalServerErrorException(Message.REMOVE_FAILED);
 
     return result;
-    }  
+  }
 
   public async boardArticleStatsEditor(input: StatisticModifier): Promise<BoardArticle | null> {
     const { _id, targetKey, modifier } = input;
     return await this.boardArticleModel
-        .findByIdAndUpdate(
+      .findByIdAndUpdate(
         _id,
         { $inc: { [targetKey]: modifier } },
         {
-            new: true,
+          new: true,
         },
-        )
-        .exec();
-    }
+      )
+      .exec();
+  }
 }
- 
