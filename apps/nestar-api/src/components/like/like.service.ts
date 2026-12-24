@@ -34,6 +34,6 @@ export class LikeService {
     public async checkLikeExistence(input: LikeInput): Promise<MeLiked[]> {
         const { memberId, likeRefId } = input;
         const result = await this.likeModel.findOne({ memberId: memberId, likeRefId: likeRefId }).exec();
-        return result ? [{ memberId: memberId, likeRefId: likeRefId, myFavorite: true }] : [];
-    }
+        return result ? [{ memberId: memberId, likeRefId: likeRefId, myFavorite: true }] : []; // nega array da return?
+    } // lookupAuthMemberLiked methodi arrayda malumot qaytargani uchun biz ham arrayda malumot berdik to'g'rimi?
 }
