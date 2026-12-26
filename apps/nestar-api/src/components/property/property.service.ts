@@ -100,7 +100,7 @@ export class PropertyService {
     const match: T = { propertyStatus: PropertyStatus.ACTIVE };
     const sort: T = { [input?.sort ?? 'createdAt']: input?.direction ?? Direction.DESC };
 
-    this.shapeMatchQuery(match, input); // Shu matchda OOP ni xususiyati bor. Qanday?
+    this.shapeMatchQuery(match, input); 
     console.log('match:', match);
 
     const result = await this.propertyModel

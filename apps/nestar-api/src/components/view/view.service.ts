@@ -42,7 +42,7 @@ export class ViewService {
                         },
                     },
                     { $unwind: '$visitedProperty' },
-                    { $match: { 'visitedProperty.propertyStatus': { $ne: PropertyStatus.DELETE } } },
+                    { $match: { 'visitedProperty.propertyStatus': { $ne: PropertyStatus.DELETE } } }, // why we did not include this?
                     {
                         $facet: {
                             list: [

@@ -8,8 +8,9 @@ import { AppResolver } from './app.resolver';
 import { ComponentsModule } from './components/components.module';
 import { DatabaseModule } from './database/database.module';
 import { T } from './libs/types/common';
+import { SocketModule } from './socket/socket.module';
 @Module({
-  imports: [
+  imports: [ 
     ConfigModule.forRoot(), // EXTERNAL
     GraphQLModule.forRoot({
     driver: ApolloDriver,
@@ -26,7 +27,7 @@ import { T } from './libs/types/common';
       return graphQLFormattedError;
     },
   }), ComponentsModule, // HTTP CONNECTION
-      DatabaseModule, // TCP CONNECTION
+      DatabaseModule, SocketModule, // TCP CONNECTION
 ],
   controllers: [AppController],
   providers: [AppService, AppResolver],
